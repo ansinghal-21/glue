@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  glue-job:
+    build:
+      context: .
+    container_name: glue_local
+    environment:
+      - AWS_ACCESS_KEY_ID=minio
+      - AWS_SECRET_ACCESS_KEY=minio123
+      - AWS_DEFAULT_REGION=us-east-1
+      - JOB_CONFIG=/app/glue_job/config/local.yaml
+      - MINIO_ENDPOINT=http://minio:9000
+    command: ["python3", "/app/glue_job/job.py"]
+    depends_on:
+      - minio
+    volumes:
+      - ./glue_job:/app/glue_job
+
+  minio:
+    image: minio/minio
+    container_name: minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio123
+    volumes:
+      - minio_data:/data
+
+volumes:
+  minio_data:
